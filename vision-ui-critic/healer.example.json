@@ -1,0 +1,16 @@
+{
+  "max_autofix_rounds": 4,
+  "ask_endpoint_first": true,
+  "escalate_dir": "escalations",
+  "hermes": {
+    "enabled": true,
+    "host": "windows",
+    "script": "C:\\path\\to\\ask_hermes.ps1",
+    "timeout_s": 900
+  },
+  "notify": {
+    "enabled": false,
+    "host": "windows",
+    "target": "telegram"
+  }
+}

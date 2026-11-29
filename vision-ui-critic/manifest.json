@@ -1,0 +1,136 @@
+{
+ "images": [
+  {
+   "id": "admin-A01-dashboard",
+   "path": "images/admin-A01-dashboard.png",
+   "kind": "app-viewport",
+   "w": 2880,
+   "h": 1800,
+   "img_tokens": 5062.0,
+   "src_name": "A01-admin-dashboard.png",
+   "bytes": 179435,
+   "sha256": "fe083a6352a18e6f70e0a46b9721568a31528c499cb2107279e4a072689b6be1"
+  },
+  {
+   "id": "admin-A03-employees",
+   "path": "images/admin-A03-employees.png",
+   "kind": "app-viewport",
+   "w": 2880,
+   "h": 1800,
+   "img_tokens": 5062.0,
+   "src_name": "A03-employees.png",
+   "bytes": 315108,
+   "sha256": "86c51bde47229f0160294ffb2c79c4fb4d8ff7d66ade359e55e2ad3fc0c0f040"
+  },
+  {
+   "id": "admin-A04-roles",
+   "path": "images/admin-A04-roles.png",
+   "kind": "app-dense",
+   "w": 2880,
+   "h": 1800,
+   "img_tokens": 5062.0,
+   "src_name": "A04-employee-roles-editor.png",
+   "bytes": 551010,
+   "sha256": "e2cb7d73bbac0fbce0ae730da9427d25d0afc4e3a194e1b22ee91f215de061b0"
+  },
+  {
+   "id": "admin-A09-upload",
+   "path": "images/admin-A09-upload.png",
+   "kind": "app-form",
+   "w": 2880,
+   "h": 1800,
+   "img_tokens": 5062.0,
+   "src_name": "A09-files-upload.png",
+   "bytes": 542566,
+   "sha256": "20f208f451f39b2376b1299f33ffe4ef848b99f91f514629d6f224cf9bd604ca"
+  },
+  {
+   "id": "slp-01-casehistory",
+   "path": "images/slp-01-casehistory.png",
+   "kind": "app-fullpage",
+   "w": 2880,
+   "h": 4544,
+   "img_tokens": 12780.0,
+   "src_name": "01-case-history.png",
+   "bytes": 596625,
+   "sha256": "1fe696e6b990cfd59031288a866c88667c47efa9fe827ff69c0e51d3117f1c42"
+  },
+  {
+   "id": "slp-05-pragmatic",
+   "path": "images/slp-05-pragmatic.png",
+   "kind": "app-fullpage",
+   "w": 2880,
+   "h": 1998,
+   "img_tokens": 5619.0,
+   "src_name": "05-pragmatic-social.png",
+   "bytes": 375830,
+   "sha256": "1f9e933d9d1bcaed55b36812616179d04ff14080fc7bd2ca1b37bc8b8d856dd7"
+  },
+  {
+   "id": "slp-12-aac",
+   "path": "images/slp-12-aac.png",
+   "kind": "app-fullpage",
+   "w": 2880,
+   "h": 3212,
+   "img_tokens": 9034.0,
+   "src_name": "12-aac.png",
+   "bytes": 486891,
+   "sha256": "d5d4ce6cbbd40f2652d21befc52f730450ff7ec1f65070e766d18fd81dc794c9"
+  },
+  {
+   "id": "asd-01-receptive",
+   "path": "images/asd-01-receptive.png",
+   "kind": "app-older",
+   "w": 1440,
+   "h": 978,
+   "img_tokens": 1375.0,
+   "src_name": "SLP-ASD-01 Receptive language.png",
+   "bytes": 168837,
+   "sha256": "e663dd6193ef555ef36b6b3372c9aa392b7da5ec1bd19ef6213ce6fe8e0053c1"
+  },
+  {
+   "id": "fcs-03-levelpicker",
+   "path": "images/fcs-03-levelpicker.png",
+   "kind": "app-older",
+   "w": 1440,
+   "h": 992,
+   "img_tokens": 1395.0,
+   "src_name": "SLP-FCS-03 CFCS level picker.png",
+   "bytes": 116120,
+   "sha256": "305dd8bf7af745bdd07f4446810f7acd06fbe4e94030fe2e63de3b7ec8017d4e"
+  },
+  {
+   "id": "s12-01-casehistory",
+   "path": "images/s12-01-casehistory.png",
+   "kind": "app-older",
+   "w": 1440,
+   "h": 3037,
+   "img_tokens": 4271.0,
+   "src_name": "SLP-S12-01 Case history.png",
+   "bytes": 290598,
+   "sha256": "6e1ef5f85c079ba602ab426bbe1f73bf82441624ffb914d077430e65d7997596"
+  },
+  {
+   "id": "other-ffxiv-hud",
+   "path": "images/other-ffxiv-hud.png",
+   "kind": "non-ui-control",
+   "w": 806,
+   "h": 1077,
+   "img_tokens": 848.0,
+   "src_name": "ffxiv_dx11_sgW6SLo8DQ.png",
+   "bytes": 1674392,
+   "sha256": "269bc84ec5a98f2a3041d562af2aeef01b5d0b5ca5a02730ced332c72d7bec3b"
+  },
+  {
+   "id": "other-phone-photo",
+   "path": "images/other-phone-photo.jpg",
+   "kind": "non-ui-control",
+   "w": 1080,
+   "h": 1920,
+   "img_tokens": 2025.0,
+   "src_name": "G0eLCX3aYAAKNsm.jpg",
+   "bytes": 350751,
+   "sha256": "ba9ed7c61ffbaef0cfab72c815bd763279fb9fdcf680764b8793c5f1ef9ade5f"
+  }
+ ]
+}

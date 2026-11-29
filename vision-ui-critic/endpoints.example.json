@@ -1,0 +1,41 @@
+{
+ "_telemetry_ssh": "user@gpu-box",
+ "_telemetry_note": "ssh target for read-only nvidia-smi sampling, not a model endpoint",
+ "_kwh": 0.093,
+ "_kwh_note": "electricity price per kWh, used only to price the measured energy",
+ "_sampling_note": "Each endpoint is asked the way its own vendor specifies, and the values are written into every record. Pass 1 sent temperature 0 to both, i.e. greedy decoding, which Qwen does not recommend for the Qwen3 family and which is what made the vision model repeat one table row 1228 times. max_tokens is deliberately absent: the harness global owns it so the self-healer can raise it.",
+ "flash": {
+  "url": "http://gpu-box:8000/v1/chat/completions",
+  "model": "dgx-current",
+  "gpus": [2, 4],
+  "sampling": {
+   "temperature": 0.6,
+   "top_p": 0.95,
+   "top_k": 20,
+   "presence_penalty": 0.0,
+   "repetition_penalty": 1.0,
+   "seed": 7
+  },
+  "_sampling_source": "Qwen thinking-mode recommendation: temp 0.6, top_p 0.95, top_k 20",
+  "extra": {
+   "chat_template_kwargs": {
+    "reasoning_effort": "medium"
+   }
+  }
+ },
+ "vlm": {
+  "url": "http://gpu-box:8002/v1/chat/completions",
+  "model": "dgx-vlm",
+  "gpus": [0],
+  "sampling": {
+   "temperature": 0.7,
+   "top_p": 0.8,
+   "top_k": 20,
+   "presence_penalty": 1.5,
+   "repetition_penalty": 1.0,
+   "seed": 7
+  },
+  "_sampling_source": "Qwen3-VL Instruct recommendation, matches the model's own generation_config.json, plus presence_penalty 1.5, Qwen's own anti-repetition setting for non-thinking mode",
+  "extra": {}
+ }
+}
