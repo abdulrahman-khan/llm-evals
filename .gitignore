@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.llm-token
+logs/
+escalations/
+blind-map.json
+gpu-samples.csv
+metrics-*-before.txt
+metrics-*-after.txt
+
+# Screenshots hold real names and clinical detail; publish them deliberately, not by accident.
+images/
+
+# Raw answers and answer keys hold names and clinical text read off the screens.
+raw*.jsonl
+report.txt
+records.csv
+ground_truth/
+
+# Local settings: real addresses and paths. Copy the example files to make these.
+endpoints.json
+healer.json
+manifest.win.json
