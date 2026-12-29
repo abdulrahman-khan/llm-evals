@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node Studio - procedural image &amp; shader editor</title>
+<meta name="description" content="Zero-dependency browser node graph for procedural images: noise, ramps, SDF shapes, blur, warp and compositing with PNG export.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="toolbar">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">Node Studio</span>
+      <input id="graphName" class="graph-name" type="text" spellcheck="false" title="Graph name (used for exported file names)">
+    </div>
+
+    <div class="tb-group">
+      <button class="btn primary" data-act="add-node" title="Add a node">＋ Node</button>
+      <button class="btn" data-act="demo" title="Load the pre-wired demo graph">⚡ Load demo</button>
+      <button class="btn" data-act="presets" title="Load a preset graph">Presets ▾</button>
+    </div>
+
+    <div class="tb-group">
+      <button class="btn" id="btnUndo" data-act="undo" title="Undo (Ctrl+Z)">↶ Undo <span class="count" id="undoCount">0</span></button>
+      <button class="btn" id="btnRedo" data-act="redo" title="Redo (Ctrl+Y)">↷ Redo <span class="count" id="redoCount">0</span></button>
+    </div>
+
+    <div class="tb-group">
+      <button class="btn ghost" data-act="fit" title="Fit the graph to the viewport (Home)">⤢ Fit</button>
+      <button class="btn ghost" data-act="frame" title="Frame the selection (F)">▣ Frame</button>
+      <label class="tb-check" title="Show the background grid">grid<input type="checkbox" id="chkGrid"></label>
+      <label class="tb-check" title="Snap node moves to a 16px grid">snap<input type="checkbox" id="chkSnap"></label>
+      <select id="selAspect" class="tb-select" title="Render aspect ratio"></select>
+    </div>
+
+    <div class="tb-group">
+      <select id="selPreviewRes" class="tb-select" title="Live preview resolution"></select>
+      <select id="selExportRes" class="tb-select" title="PNG export resolution"></select>
+      <button class="btn accent" data-act="export-png" title="Export PNG (Ctrl+E)">⬇ Export PNG</button>
+      <button class="btn" data-act="save-json" title="Download graph JSON (Ctrl+S)">JSON</button>
+      <button class="btn" data-act="import-json" title="Import graph JSON (Ctrl+O)">Import</button>
+    </div>
+
+    <div class="tb-group grow">
+      <button class="btn ghost" data-act="clear" title="Remove every node">Clear</button>
+    </div>
+
+    <div class="tb-group">
+      <label class="tb-check" title="Keep the graph in localStorage">autosave<input type="checkbox" id="chkAuto"></label>
+      <button class="btn ghost" data-act="toggle-palette" title="Show or hide the node palette">◧</button>
+      <button class="btn ghost" data-act="toggle-inspector" title="Show or hide the inspector">◨</button>
+      <button class="btn ghost" data-act="toggle-checker" title="Toggle the transparency checkerboard">▦</button>
+      <button class="btn ghost" data-act="help" title="Keyboard and mouse reference (?)">?</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <aside id="palette">
+      <div class="pal-head">
+        <span class="pal-title">Nodes</span>
+        <button class="btn ghost tiny" data-act="toggle-palette" title="Collapse the palette">«</button>
+      </div>
+      <input id="paletteSearch" class="pal-search" type="search" placeholder="Filter nodes…" spellcheck="false">
+      <div id="paletteList" class="pal-list"></div>
+      <div class="pal-foot">click to add · drag onto the canvas</div>
+    </aside>
+
+    <div id="stage">
+      <div id="viewport">
+        <canvas id="gridCanvas"></canvas>
+        <div id="nodeLayer"></div>
+        <canvas id="overlayCanvas"></canvas>
+        <div id="emptyHint" class="empty-hint" hidden>
+          <p><strong>The canvas is empty.</strong> Spawn a node, or load the pre-wired demo graph.</p>
+          <div class="empty-btns">
+            <button class="btn accent" id="emptyDemo">⚡ Load demo preset</button>
+            <button class="btn" id="emptyAdd">＋ Add node</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside id="previewPane">
+      <div class="pv-head">
+        <span id="previewTag" class="pv-tag">IDLE</span>
+        <span id="previewLabel" class="pv-label">No output</span>
+      </div>
+      <div id="previewBox" class="pv-box">
+        <canvas id="previewCanvas"></canvas>
+        <div id="previewEmpty" class="pv-empty">nothing to show yet</div>
+      </div>
+      <div id="previewMeta" class="pv-meta">—</div>
+    </aside>
+  </div>
+
+  <footer id="inspector">
+    <div class="insp-head">
+      <span class="insp-caption">Inspector</span>
+      <span id="inspTitle" class="insp-title">Graph properties</span>
+      <span id="statusBar" class="status-bar">booting…</span>
+      <button class="btn ghost tiny" data-act="toggle-inspector" title="Collapse the inspector">▾</button>
+    </div>
+    <div id="inspBody" class="insp-body"></div>
+  </footer>
+
+</div>
+
+<div id="menus"></div>
+<div id="toasts"></div>
+<div id="modal" hidden></div>
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+<script src="util.js"></script>
+<script src="imaging.js"></script>
+<script src="nodes.js"></script>
+<script src="engine.js"></script>
+<script src="canvas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Node Forge - Procedural Image &amp; Shader Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%2363b3ff'%20d='M12%202l8.5%205v10L12%2022L3.5%2017V7z'%3E%3C/path%3E%3Cpath%20fill='%230b0e13'%20d='M12%208l4%202.4v4.8L12%2017.6L8%2015.2v-4.8z'%3E%3C/path%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="toolbar">
+  <div class="toolbar__brand" title="Node Forge - procedural image studio">
+    <span class="brand__mark">◈</span>
+    <span class="brand__name">Node Forge</span>
+    <span class="brand__tag">procedural image studio</span>
+  </div>
+
+  <div class="toolbar__group">
+    <button id="btnNew" class="btn" title="Clear the graph (Ctrl+N)">New</button>
+    <button id="btnDemo" class="btn btn--primary" title="Load the demo preset">Load Demo Preset</button>
+    <label class="field field--inline">
+      <span class="field__label">Preset</span>
+      <select id="presetSelect" class="select"></select>
+    </label>
+  </div>
+
+  <div class="toolbar__group">
+    <button id="btnUndo" class="btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+    <button id="btnRedo" class="btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+  </div>
+
+  <div class="toolbar__group">
+    <button id="btnImportJson" class="btn" title="Import graph JSON (Ctrl+O)">Import JSON</button>
+    <button id="btnExportJson" class="btn" title="Export graph JSON (Ctrl+S)">Export JSON</button>
+    <button id="btnExportPng" class="btn btn--primary" title="Export the live output as PNG (Ctrl+E)">Export PNG</button>
+    <input type="file" id="fileInput" hidden accept=".json,application/json">
+  </div>
+
+  <div class="toolbar__group toolbar__group--right">
+    <label class="field field--inline">
+      <span class="field__label">Preview</span>
+      <select id="previewRes" class="select">
+        <option value="128">128</option>
+        <option value="256">256</option>
+        <option value="512" selected>512</option>
+        <option value="1024">1024</option>
+      </select>
+    </label>
+    <label class="field field--inline">
+      <span class="field__label">Export</span>
+      <select id="exportRes" class="select">
+        <option value="512">512</option>
+        <option value="1024">1024</option>
+        <option value="2048" selected>2048</option>
+        <option value="4096">4096</option>
+      </select>
+    </label>
+    <label class="field field--inline field--check" title="Snap node moves to the grid">
+      <input type="checkbox" id="chkSnap">
+      <span class="field__label">Snap</span>
+    </label>
+    <label class="field field--inline field--check" title="Show the background grid">
+      <input type="checkbox" id="chkGrid" checked>
+      <span class="field__label">Grid</span>
+    </label>
+    <div class="zoombar">
+      <button id="btnZoomOut" class="btn btn--icon" title="Zoom out">−</button>
+      <button id="btnZoomReset" class="btn btn--icon btn--wide" title="Reset zoom to 100%">100%</button>
+      <button id="btnZoomIn" class="btn btn--icon" title="Zoom in">+</button>
+      <button id="btnFit" class="btn" title="Fit all nodes (Ctrl+0)">Fit</button>
+    </div>
+    <button id="btnTogglePalette" class="btn btn--icon" title="Show / hide the node palette">◧</button>
+    <button id="btnHelp" class="btn btn--icon" title="Keyboard and mouse reference">?</button>
+  </div>
+</header>
+
+<main class="workspace">
+
+  <aside class="palette" id="palette">
+    <div class="palette__head">
+      <h2 class="panel__title">Node Palette</h2>
+      <input id="paletteSearch" class="input input--search" type="search" placeholder="Search nodes…" autocomplete="off">
+      <button id="btnClosePalette" class="btn btn--icon btn--ghost" title="Collapse palette">◧</button>
+    </div>
+    <div class="palette__list" id="paletteList"></div>
+    <div class="palette__empty" id="paletteEmpty" hidden>No nodes match that search.</div>
+    <div class="palette__hint">
+      Drag a node onto the canvas, or click it to add at the center.<br>
+      Click a socket and drag to wire it. Alt-click a socket to disconnect.
+    </div>
+  </aside>
+
+  <section class="viewport" id="viewport" tabindex="0" aria-label="Node graph canvas">
+    <canvas id="gridCanvas" class="viewport__grid"></canvas>
+    <div class="nodes-layer" id="nodesLayer"></div>
+    <canvas id="wireCanvas" class="viewport__wires"></canvas>
+    <div class="selection-box" id="selectionBox" hidden></div>
+
+    <div class="viewport__hud">
+      <div class="hud__item" id="hudZoom">100%</div>
+      <div class="hud__item" id="hudCursor">x 0 · y 0</div>
+      <div class="hud__item hud__item--hint" id="hudHint">Wheel zoom · Middle-drag pan · Space-drag pan</div>
+    </div>
+
+    <div class="viewport__empty" id="emptyHint">
+      <div class="empty__icon">◈</div>
+      <h3>Nothing here yet</h3>
+      <p>Drag a node from the palette, or press <kbd>Load Demo Preset</kbd>.</p>
+    </div>
+  </section>
+
+  <section class="output" id="outputPanel">
+    <div class="output__head">
+      <h2 class="panel__title">Live Output</h2>
+      <div class="output__source" id="outputSource">—</div>
+      <div class="output__actions">
+        <button id="btnOutputFit" class="btn btn--icon" title="Fit output to panel">⊡</button>
+        <button id="btnOutput1x" class="btn btn--icon" title="Show output at 1:1 pixel scale">1:1</button>
+        <button id="btnOutputChecker" class="btn btn--icon btn--active" title="Toggle transparency checkerboard">▨</button>
+        <button id="btnOutputCopy" class="btn" title="Copy the output image to the clipboard">Copy</button>
+      </div>
+    </div>
+    <div class="output__stage" id="outputStage">
+      <canvas id="outputCanvas" class="output__canvas" width="512" height="512"></canvas>
+      <div class="output__overlay" id="outputInfo">Waiting for an output node</div>
+    </div>
+    <div class="output__foot" id="outputFoot">
+      <span id="footRes">512 × 512</span>
+      <span id="footTime">0 ms</span>
+      <span id="footNodes">0 nodes</span>
+      <span id="footCursor">—</span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="inspector" id="inspector">
+  <div class="inspector__head">
+    <h2 class="panel__title">Inspector</h2>
+    <div class="inspector__meta" id="inspectorMeta">No selection</div>
+    <div class="inspector__actions">
+      <button id="btnInspectorPreview" class="btn" disabled title="Use this node as the live output source">Preview</button>
+      <button id="btnInspectorDuplicate" class="btn" disabled>Duplicate</button>
+      <button id="btnInspectorDelete" class="btn btn--danger" disabled>Delete</button>
+      <button id="btnInspectorCollapse" class="btn btn--icon btn--ghost" title="Collapse inspector">▾</button>
+    </div>
+  </div>
+  <div class="inspector__body">
+    <div class="inspector__col inspector__col--params">
+      <h3 class="section__title">Parameters</h3>
+      <div class="inspector__params" id="inspectorParams"></div>
+    </div>
+    <div class="inspector__col inspector__col--io">
+      <h3 class="section__title">Connections</h3>
+      <div class="inspector__io" id="inspectorIO"></div>
+      <h3 class="section__title section__title--mt">Socket Reference</h3>
+      <div class="inspector__legend">
+        <span class="legend__item"><span class="socket socket--in socket--image"></span> image</span>
+        <span class="legend__item"><span class="socket socket--in socket--float"></span> float</span>
+        <span class="legend__item"><span class="legend__dash"></span> type coerced</span>
+      </div>
+    </div>
+    <div class="inspector__col inspector__col--notes">
+      <h3 class="section__title">Node Info</h3>
+      <div class="inspector__notes" id="inspectorNotes"></div>
+      <h3 class="section__title section__title--mt">Execution Order</h3>
+      <ol class="inspector__order" id="inspectorOrder"></ol>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal__backdrop" id="modalBackdrop"></div>
+  <div class="modal__card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal__head">
+      <h2 class="modal__title" id="modalTitle">Graph JSON</h2>
+      <button id="modalClose" class="btn btn--icon btn--ghost">✕</button>
+    </div>
+    <div class="modal__body">
+      <textarea id="modalText" class="modal__text" spellcheck="false"></textarea>
+    </div>
+    <div class="modal__foot">
+      <span class="modal__note" id="modalNote"></span>
+      <button id="modalSecondary" class="btn">Copy</button>
+      <button id="modalApply" class="btn btn--primary">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script src="nodes.js"></script>
+<script src="engine.js"></script>
+<script src="canvas.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
