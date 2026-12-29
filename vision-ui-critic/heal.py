@@ -221,51 +221,11 @@ def notify(text):
         return "notify failed: %r" % e
 
 
-def telemetry(cmd):
-    """Start or stop the box-side GPU sampler. Read-only on the box, and optional: everything else
-    still works without it, energy.json just stays empty."""
-    cfg = json.loads((HERE / "endpoints.json").read_text(encoding="utf-8")) if (HERE / "endpoints.json").exists() else {}
-    host = cfg.get("_telemetry_ssh")
-    if not host:
-        print("  telemetry: no _telemetry_ssh in endpoints.json, skipping energy")
-        return False
-    ssh = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", host]
-    try:
-        if cmd == "start":
-            subprocess.run(["scp", "-q", str(HERE / "box_sampler.sh"), host + ":/tmp/box_sampler.sh"],
-                           timeout=120)
-            out = subprocess.run(ssh + ["bash /tmp/box_sampler.sh start"],
-                                 capture_output=True, text=True, timeout=180)
-            print("  telemetry: " + (out.stdout or out.stderr).strip()[:120])
-        else:
-            subprocess.run(ssh + ["bash /tmp/box_sampler.sh stop"], capture_output=True, timeout=180)
-            for remote, local in (("/tmp/vlm-ab-gpu.csv", "gpu-samples.csv"),
-                                  ("/tmp/vlm-ab-metrics-flash-before.txt", "metrics-flash-before.txt"),
-                                  ("/tmp/vlm-ab-metrics-flash-after.txt", "metrics-flash-after.txt"),
-                                  ("/tmp/vlm-ab-metrics-vlm-before.txt", "metrics-vlm-before.txt"),
-                                  ("/tmp/vlm-ab-metrics-vlm-after.txt", "metrics-vlm-after.txt")):
-                subprocess.run(["scp", "-q", host + ":" + remote, str(HERE / local)], timeout=180)
-            print("  telemetry: artefacts fetched, collect.py turns them into energy.json")
-        return True
-    except Exception as e:
-        print("  telemetry %s failed: %r" % (cmd, e))
-        return False
-
-
 def score_all():
     """Produce the published artefacts after every run, so the repo is never left with stale numbers."""
-    for script in ("collect.py", "metrics.py"):
-        if not (HERE / script).exists():
-            continue
-        argv = [sys.executable, str(HERE / script)]
-        if script == "collect.py" and CFG.get("kwh"):
-            argv += ["--kwh", str(CFG["kwh"])]
-        if script == "collect.py" and not (HERE / "gpu-samples.csv").exists():
-            print("  energy: no gpu-samples.csv, skipping collect.py")
-            continue
-        p = subprocess.run(argv, capture_output=True, text=True, timeout=600, cwd=HERE)
-        line = ((p.stdout or "") or (p.stderr or "")).strip().splitlines()
-        print("  %s: %s" % (script, line[0][:160] if line else "no output"))
+    p = subprocess.run([sys.executable, str(HERE / "metrics.py")], capture_output=True, text=True, timeout=600, cwd=HERE)
+    line = ((p.stdout or "") or (p.stderr or "")).strip().splitlines()
+    print("  metrics.py: %s" % (line[0][:160] if line else "no output"))
     subprocess.run([sys.executable, str(HARNESS), "report", "--out", str(RAW)],
                    stdout=(HERE / "report.txt").open("w", encoding="utf-8"),
                    stderr=subprocess.STDOUT, timeout=600, cwd=HERE)
@@ -286,7 +246,6 @@ def main():
     ap.add_argument("--tasks", default=ALL_TASKS)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-brain", action="store_true")
-    ap.add_argument("--no-telemetry", action="store_true", help="skip GPU energy sampling on the box")
     ap.add_argument("--max-rounds", type=int, default=CFG.get("max_autofix_rounds", 3))
     args = ap.parse_args()
 
@@ -295,13 +254,9 @@ def main():
         print("records:", len(records()), "kinds:", ",".join(sorted(kinds)) or "clean")
         return
 
-    have_telemetry = False
     try:
-        have_telemetry = not args.no_telemetry and telemetry("start")
         drive(args)
     finally:
-        if have_telemetry:
-            telemetry("stop")
         score_all()
 
 

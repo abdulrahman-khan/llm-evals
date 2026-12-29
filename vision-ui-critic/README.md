@@ -10,12 +10,10 @@ Models are cheap and plentiful, so the actual work is a measurement that tells m
 
 ## Two endpoints, same day, same images
 
-| Label | Model | Serve |
-|---|---|---|
-| `flash` | `dgx-current`, a 4-bit quantised large MoE that thinks before answering | vLLM, TP2, GPUs 2 and 4, port 8000 |
-| `vlm` | `dgx-vlm`, Qwen3-VL-30B-A3B-Instruct, no thinking mode | vLLM, TP1, GPU 0, port 8002 |
-
-Exact build roots, context length and live server counters are captured at run time into `metadata.json`.
+| Label | Model |
+|---|---|
+| `flash` | `dgx-current`, a 4-bit quantised large MoE that thinks before answering |
+| `vlm` | `dgx-vlm`, Qwen3-VL-30B-A3B-Instruct, no thinking mode |
 
 ## Inputs
 
@@ -64,7 +62,7 @@ same content in machine-readable form for the scorer. It records:
 - 7 controls that are **absent**, recorded so a model that confidently reports a `Delete` button is caught
 - 1 item the human could not resolve through the modal overlap, which scores neither way
 
-Scoring is normalised then fuzzy, and the full list of derived fields is in [../metrics.md](../metrics.md).
+Scoring is normalised then fuzzy, and the full list of derived fields is in [metrics.md](metrics.md).
 
 ## Bias controls
 
@@ -94,10 +92,8 @@ every record. Pass-1 and pass-2 numbers are therefore not comparable, and no tab
 
 | File | Role |
 |---|---|
-| `ui_vlm_ab.py` | the harness: `probe`, `metadata`, `run`, `report --unblind` |
+| `ui_vlm_ab.py` | the harness: `probe`, `run`, `report --unblind` |
 | `metrics.py` | every derived metric, plus `metrics.json`, `records.csv`, `RESULTS.md` |
-| `collect.py` | GPU energy per endpoint and `/metrics` deltas, joined to the call timeline |
-| `box_sampler.sh` | 1 Hz `nvidia-smi` sampler, runs on the GPU box, writes to `/tmp` only |
 | `heal.py` | failure classifier with whitelisted self-fixes, escalates to my agent if it cannot settle one |
 | `manifest.json` | the 12 images with ids, sizes and estimated image tokens; `manifest.win.json` holds the absolute source paths, not committed |
 | `endpoints.json` | the two endpoints, absent on a fresh clone so the defaults apply |
@@ -108,7 +104,5 @@ every record. Pass-1 and pass-2 numbers are therefore not comparable, and no tab
 
 ## Read it
 
-[RESULTS.md](RESULTS.md) is generated, so it always matches the data on disk. Right now it holds
-**pass 1**, the 3072-token run described above, so treat its numbers as a worked example of the format
-rather than the finding: it is 8 of 12 images, 3 of 4 tasks, and 13 of its 48 cells were unusable. The
-full matrix regenerates the same file from `raw.jsonl`.
+[RESULTS.md](RESULTS.md) is generated from the full matrix: 12 images, 4 tasks, 48 answers per model.
+The short version is in [the findings page](../findings/ui-critic.md).

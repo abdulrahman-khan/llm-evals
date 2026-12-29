@@ -7,9 +7,8 @@ nothing is written to the DGX. Streaming is on so time-to-first-token is measura
   python3 ui_vlm_ab.py run --manifest manifest.json --out raw.jsonl
   python3 ui_vlm_ab.py run --tasks rate --images admin-A04-roles --repeats 3   # determinism
   python3 ui_vlm_ab.py report --out raw.jsonl [--unblind]
-  python3 ui_vlm_ab.py metadata
 
-Every field written to the jsonl is defined in ../metrics.md.
+Every field written to the jsonl is defined in metrics.md.
 """
 import argparse
 import base64
@@ -262,46 +261,6 @@ def call(target, path, task_key):
     }
 
 
-def probe_metadata():
-    """Server identity and limits, written once so the writeup can state what was actually serving."""
-    tok = token()
-    out = {}
-    for name, cfg in TARGETS.items():
-        base = cfg["url"].split("/v1/")[0] + "/v1"
-        meta = {"chat_url": cfg["url"], "requested_model": cfg["model"]}
-        try:
-            with urllib.request.urlopen(urllib.request.Request(
-                    base + "/models",
-                    headers={"Authorization": "Bearer " + tok}), timeout=30) as r:
-                d = json.loads(r.read())
-                meta["models"] = [{"id": m["id"], "root": m.get("root"),
-                                   "max_model_len": m.get("max_model_len")} for m in d.get("data", [])]
-        except Exception as e:
-            meta["models_error"] = repr(e)[:200]
-        try:
-            with urllib.request.urlopen(urllib.request.Request(
-                    base.replace("/v1", "") + "/metrics",
-                    headers={"Authorization": "Bearer " + tok}), timeout=30) as r:
-                lines = r.read().decode().splitlines()
-            keep = ("vllm:cache_config_info", "vllm:num_requests_running",
-                    "vllm:num_requests_waiting", "vllm:gpu_cache_usage_perc",
-                    "vllm:prefix_cache_queries_total", "vllm:prefix_cache_hits_total",
-                    "vllm:prompt_tokens_total", "vllm:generation_tokens_total",
-                    "vllm:request_queue_time_seconds_sum", "vllm:request_queue_time_seconds_count",
-                    "vllm:request_prefill_time_seconds_sum", "vllm:request_prefill_time_seconds_count",
-                    "vllm:request_decode_time_seconds_sum", "vllm:request_decode_time_seconds_count",
-                    "vllm:time_to_first_token_seconds_sum", "vllm:time_to_first_token_seconds_count",
-                    "vllm:request_success_total")
-            meta["metrics_snapshot"] = {l.split(" ")[0]: l.split(" ")[-1]
-                                        for l in lines
-                                        if l.startswith(keep) and not l.startswith("#")}
-        except Exception as e:
-            meta["metrics_error"] = repr(e)[:200]
-        out[name] = meta
-    (HERE / "metadata.json").write_text(json.dumps(out, indent=1))
-    return out
-
-
 def usable(rec):
     """A cell counts as done only if it produced an answer. A truncated cell, or one where thinking
     ate the whole budget, must be re-run after MAX_TOKENS goes up or the fix does nothing."""
@@ -330,10 +289,6 @@ def cmd_probe(_args):
         if r.get("ok"):
             print(r["content"][:240])
         time.sleep(SLEEP)
-
-
-def cmd_metadata(_args):
-    print(json.dumps(probe_metadata(), indent=1)[:3000])
 
 
 def cmd_run(args):
@@ -511,7 +466,6 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("probe").set_defaults(func=cmd_probe)
-    sub.add_parser("metadata").set_defaults(func=cmd_metadata)
     sub.add_parser("calibrate").set_defaults(func=cmd_calibrate)
     p = sub.add_parser("run")
     p.add_argument("--manifest", default="manifest.json")
