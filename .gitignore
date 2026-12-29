@@ -21,3 +21,11 @@ ground_truth/
 endpoints.json
 healer.json
 manifest.win.json
+
+# Local copies: private addresses, personal content, and downloaded model files.
+/bench/
+/lfm3/
+/models-meta/
+
+# Copy of the write-up for my own site.
+/site/
