@@ -1,55 +1,88 @@
 # llm-evals
 
-Self-hosted model evaluations, run on a shared GPU server, with the harness and the measurements published
-next to the conclusions. Raw responses stay private because they quote the private screens they were asked about.
+Open models, tested on jobs I need done.
 
-Every test here follows the same rules:
-
-1. **Same bytes to both models.** Identical prompt text, identical images, and each model sampled the way its
-   own vendor specifies, with the values recorded per record. Nothing is paraphrased between arms of a
-   comparison.
-2. **Blind before unblinded.** Answers are labelled A and B by a per-item random mapping, and the
-   transcript is read label-only. The mapping is on disk and the unblind happens after the comparisons are
-   written down.
-3. **Ground truth is written first.** Where accuracy is scored, a human reads the input and writes an
-   answer key *before any model answer is read*, including the things that are absent, so an invented
-   detail is caught rather than admired. One item the human could not resolve is recorded and scores
-   neither way.
-4. **Measurements before opinions.** Latency, token counts, format compliance, hallucination counts and
-   energy are computed and printed before any judgement sentence, and the judgement is kept out of the
-   metrics tables.
-5. **Failures stay in.** A truncated cell, an answer with zero tokens in it, a request that errored, they
-   are all counted in the results. Nothing is quietly re-run and reported as if it had worked first time.
-
-## Tests
-
-| Test | Question | Status |
+| Job | Best pick | Result |
 |---|---|---|
-| [vision-ui-critic](vision-ui-critic/) | Can a vision model read a UI accurately enough to critique it: enumerate the controls, find the spacing faults, rate the screen, and not invent anything | harness built, running |
-| Text: 27B dense vs a 4-bit MoE | Does a small dense BF16 model beat a large quantised MoE at short context | done, write-up in `dgx/notes/ab-qwen27b-vs-flash-next.md` |
+| [Coding agent](findings/qwen4-vs-muse.md) | **Muse-Glimmer 30B**, low effort | 96% of hidden tests, 14 s per task |
+| [Code that has to be right](findings/qwen4-vs-muse.md) | **Muse-Glimmer 30B**, xhigh effort | 260 of 260 hidden tests |
+| [Reading images](findings/qwen4-vs-muse.md) | **Qwen4 35B** or **Muse** | 83% and 81% on the hard set |
+| [Big solo build](findings/node-studio.md) | **Flash-Next** | Half the time of Edge0 |
+| [Short prompts](findings/flash-vs-27b.md) | **Flash-Next** | Ties the 27B, 5x faster |
+| [Licence plates](findings/plate-ocr.md) | **FastPlateOCR** | 88% exact, 1.6 ms |
 
-## What gets measured
+## Qwen4 vs Muse
 
-Definitions of every field, in [metrics.md](metrics.md). In short: server-reported token accounting
-including the image-token cost and prefix-cache hits, streaming timing split into time-to-first-token and
-decode speed with inter-token latency, control-level precision and recall against the hand-read key,
-invented-label counts, evidence specificity, self-consistency between repeats, and the GPU energy the
-answer actually cost.
+Hidden tests, browser clicks and image questions with exact answers.
 
-## Reproducing
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/qwen4-vs-muse-dark.svg">
+  <img src="charts/qwen4-vs-muse-light.svg" width="100%" alt="Backend tests passed: Qwen4 76% low and 94% xhigh, Muse 96% low and 100% xhigh. React checks: 88, 96, 95, 98%. Hard vision: 73, 83, 79, 81%. Seconds per backend task: 60, 122, 14, 130.">
+</picture>
 
-```bash
-cd vision-ui-critic
-python3 ui_vlm_ab.py metadata          # what is serving, its limits, live /metrics
-python3 ui_vlm_ab.py run               # the full matrix, streams, resumes automatically
-python3 metrics.py                     # -> metrics.json, records.csv, RESULTS.md
-```
+| Qwen4 | Muse |
+|---|---|
+| ![Qwen4 sales dashboard](outputs/previews/qwen4-dashboard.png) | ![Muse sales dashboard](outputs/previews/muse-dashboard.png) |
+| ![Qwen4 employee table](outputs/previews/qwen4-table.png) | ![Muse employee table](outputs/previews/muse-table.png) |
+| ![Qwen4 sign-up form](outputs/previews/qwen4-form.png) | ![Muse sign-up form](outputs/previews/muse-form.png) |
 
-The harness is stdlib-only Python 3, no framework, no dependencies, no agent in the loop. It talks to any
-OpenAI-compatible endpoint named in `endpoints.json`.
+[Findings](findings/qwen4-vs-muse.md), [React apps](outputs/react-apps) and [backend code](outputs/backend-code)
 
-## Hardware
+## Flash-Next vs Edge0
 
-Two box endpoints on 8x NVIDIA GH200 120G, served by vLLM, reached over Tailscale. The exact build,
-quantisation, context length and GPU allocation for each endpoint is captured in
-`vision-ui-critic/metadata.json` at run time rather than typed into prose, so it cannot go stale.
+One big prompt, to test long solo work.
+
+| Flash-Next, 60 min | Edge0-145B, 120 min |
+|---|---|
+| ![Flash-Next node editor](outputs/previews/node-flash-next.png) | ![Edge0 node editor](outputs/previews/node-edge0-145b.png) |
+
+[Findings](findings/node-studio.md) and [both apps](outputs/node-studio)
+
+## Flash-Next vs Qwen3-VL as a UI critic
+
+Real screens, to see what a model invents.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/ui-critic-dark.svg">
+  <img src="charts/ui-critic-light.svg" width="100%" alt="Listed controls that are real: Flash-Next 94%, Qwen3-VL 88%. Real controls found: 82% and 91%. Spacing faults with a pixel estimate: 93% and 10%. Seconds per answer: 8.8 and 3.2.">
+</picture>
+
+[Findings](findings/ui-critic.md) and [test code](vision-ui-critic)
+
+## Flash-Next vs 27B
+
+Eight short tasks, to compare a dense model with MoE.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/flash-vs-27b-dark.svg">
+  <img src="charts/flash-vs-27b-light.svg" width="100%" alt="Eight tasks: Flash-Next wins 1, 27B wins 1, 6 ties. A 1,200-token answer takes 8 s on Flash-Next and 43 s on the 27B.">
+</picture>
+
+[Findings](findings/flash-vs-27b.md)
+
+## Licence plate OCR
+
+84 plate crops, to choose an engine.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/plate-ocr-dark.svg">
+  <img src="charts/plate-ocr-light.svg" width="100%" alt="Plates read exactly right out of 84: FastPlateOCR 88%, FastALPR 80%, PaddleOCR 30%, RapidOCR 21%, EasyOCR 4%. Median ms: 1.6, 14.9, 72.6, 160.9, 56.9.">
+</picture>
+
+[Findings](findings/plate-ocr.md)
+
+## LFM3-1.7B
+
+125 small tasks, to find a tiny model's limits.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="charts/lfm3-dark.svg">
+  <img src="charts/lfm3-light.svg" width="100%" alt="LFM3-1.7B pass rate by task type, from 100% on grounded answers and long-text lookup down to 40% on standing rules.">
+</picture>
+
+[Findings](findings/lfm3.md)
+
+## Also tested
+
+- [To-do apps](findings/todo-apps.md). Same brief, to compare design choices.
+- [Draft tokens](findings/draft-tokens.md). Speed runs, to pick the fastest setting.
